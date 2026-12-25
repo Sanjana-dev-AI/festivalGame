@@ -1,48 +1,25 @@
-Here is a professional README.md for your mini_projectCss GitHub repository.
+# Utsav Arcade
 
-Writing
+A responsive, festival-themed catch game built with plain HTML, CSS, and JavaScript. Choose a celebration, catch its themed treasures, and avoid obstacles. Every festival has its own game name, collectibles, colors, and illustrated scene—there are no quiz rounds.
 
-🎨 Mini Project CSS
+## Festival games
 
-📌 About the Project
+Chhath Puja, Lohri, Pongal, Bohag Bihu, Hornbill Festival, Hemis Festival, Rath Yatra, Ganesh Chaturthi, Durga Puja, Diwali, Baisakhi, Vishu, Holi, and Onam.
 
-This project is a simple frontend web development mini project created using HTML and CSS. It demonstrates webpage structure, styling, image integration, and basic UI design concepts.
+## Play
 
-📚 Technologies Used
+Open `index.html` in a modern browser, or serve this folder locally:
 
-- HTML5
-- CSS3
+```powershell
+python -m http.server 5500
+```
 
-✨ Features
+Then visit `http://localhost:5500`.
 
-- Simple and attractive webpage design.
-- Custom CSS styling.
-- Image integration.
-- User-friendly interface.
-- Basic frontend development concepts.
+Move with the arrow keys, A/D, the on-screen buttons, or by tapping/dragging in the game area. The Chhath Puja game supports Hindi voice commands such as “बायें”, “दायें”, and “शुरू करो”; English voice commands are available by changing the language selector. Voice recognition depends on browser support and microphone permission. Keyboard and touch controls work without a microphone.
 
+## Project files
 
-🚀 How to Run
-
-1. Clone the repository:bash
-git clone YOUR_REPOSITORY_URL
-
-2. Open the project folder.
-3. Open index.html in your browser.
-4. Explore the webpage and its styling.
-
-🎯 Learning Objectives
-
-- Understand HTML page structure.
-- Learn CSS styling and properties.
-- Practice image integration.
-- Improve frontend development skills.
-- Build basic web design projects.
-
-👩‍💻 Author
-
-Sanjana-dev-AI
-
-⭐ Purpose
-
-This project is created for learning and practicing HTML and CSS fundamentals through practical implementation.
+- `index.html` — arcade layout and game controls
+- `style.css` — responsive visual design
+- `script.js` — festival scenes, game loop, controls, and voice support

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Festival Guardian — Voice Quest</title>
+<style>
+  :root {
+    --night:#160d2c; --panel:#281644; --gold:#ffd166; --pink:#ff79a8;
+    --mint:#91f0c0; --cream:#fff8e8;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;color:var(--cream);
+    font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%,#63316a88,transparent 28rem),
+      radial-gradient(circle at 90% 20%,#b65b3280,transparent 25rem),
+      linear-gradient(145deg,#10091f,#21103b 55%,#120b25);
+    padding:20px;
+  }
+  .wrap{max-width:1050px;margin:auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:0 auto 18px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:58px;height:58px;border-radius:18px;display:grid;place-items:center;
+    font-size:32px;background:linear-gradient(145deg,#ffd166,#ff8e6e);
+    box-shadow:0 8px 28px #ff9b5c55;border:2px solid #fff4c8;
+  }
+  .brand h1{font-size:clamp(1.25rem,4vw,2rem);margin:0;line-height:1.05}
+  .brand h1 span{color:var(--gold)}
+  .tag{font-size:.75rem;color:#d7c7e9;letter-spacing:.13em;text-transform:uppercase;margin-top:5px}
+  .voice-pill{border:1px solid #ffffff30;background:#ffffff10;padding:9px 13px;border-radius:999px;font-size:.83rem;color:#e9def7}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px}
+  .game-card,.side-card{background:#281644e8;border:1px solid #ffffff20;border-radius:24px;padding:16px;box-shadow:0 20px 60px #0005}
+  .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}
+  .metric{background:#ffffff0d;border:1px solid #ffffff12;border-radius:14px;padding:9px;text-align:center}
+  .metric small{display:block;color:#cbbbdc;text-transform:uppercase;font-size:.67rem;letter-spacing:.1em}
+  .metric b{display:block;color:var(--gold);font-size:1.35rem;margin-top:2px}
+  canvas{width:100%;height:auto;display:block;border-radius:18px;border:1px solid #ffffff22;background:#24133d;touch-action:none}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+  button{
+    border:0;border-radius:999px;padding:11px 17px;font-weight:800;cursor:pointer;
+    color:#291438;background:linear-gradient(110deg,#ffd166,#ff9b70);
+    transition:transform .15s,filter .15s;
+  }
+  button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+  button:focus-visible{outline:3px solid white;outline-offset:3px}
+  button.secondary{color:var(--cream);background:#ffffff14;border:1px solid #ffffff2b}
+  button.mic{background:linear-gradient(110deg,#9cf2c4,#67d9bd)}
+  .side-card h2{font-size:1.1rem;margin:2px 0 10px}
+  .mascot{font-size:4rem;text-align:center;filter:drop-shadow(0 5px 15px #ffb74d55);animation:bob 2s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-7px) rotate(3deg)}}
+  .bubble{background:#ffffff10;border:1px solid #ffffff18;border-radius:16px;padding:12px;color:#e8dff2;font-size:.9rem;line-height:1.5}
+  .side-card ul{padding-left:20px;color:#d8cce5;font-size:.88rem;line-height:1.8}
+  .voice-status{color:var(--mint);font-size:.82rem;min-height:36px;margin-top:10px}
+  .legend{display:grid;gap:8px;margin-top:13px;font-size:.85rem;color:#ded2eb}
+  .legend span{display:flex;justify-content:space-between;background:#ffffff0b;padding:8px 10px;border-radius:10px}
+  .overlay{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:#10091fd9;backdrop-filter:blur(8px)}
+  .overlay[hidden]{display:none}
+  .modal{width:min(470px,100%);padding:28px;text-align:center;background:#2b1746;border:1px solid #ffffff28;border-radius:26px;box-shadow:0 25px 80px #0008}
+  .modal .hero{font-size:4rem}
+  .modal h2{font-size:2rem;margin:8px 0}
+  .modal p{color:#d7c9e4;line-height:1.6}
+  .modal .row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+  .hint{font-size:.8rem;color:#c8b9d9;text-align:center;margin:10px 0 0}
+  @media(max-width:800px){.layout{grid-template-columns:1fr}.side-card{display:grid;grid-template-columns:100px 1fr;gap:12px;align-items:center}.side-card h2{grid-column:1/-1}.side-card ul{grid-column:1/-1;margin:0}.mascot{font-size:3.4rem}}
+  @media(max-width:520px){body{padding:11px}.voice-pill{display:none}.hud{grid-template-columns:repeat(2,1fr)}.game-card{padding:10px}.side-card{display:block}.mascot{font-size:3rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-label="Festival Guardian logo">🪔</div>
+      <div><h1>FESTIVAL <span>GUARDIAN</span></h1><div class="tag">A voice-powered festival adventure</div></div>
+    </div>
+    <div class="voice-pill">🎙️ Voice control • 🎮 Arcade game</div>
+  </header>
+
+  <div class="layout">
+    <main class="game-card">
+      <div class="hud">
+        <div class="metric"><small>Score</small><b id="score">0</b></div>
+        <div class="metric"><small>Time</small><b id="time">45</b></div>
+        <div class="metric"><small>Lives</small><b id="lives">❤️❤️❤️</b></div>
+        <div class="metric"><small>Festival level</small><b id="level">1</b></div>
+      </div>
+      <canvas id="game" width="760" height="440" aria-label="Festival Guardian game area"></canvas>
+      <div class="controls">
+        <button id="startBtn">▶ Start adventure</button>
+        <button class="mic" id="voiceBtn">🎙️ Enable voice</button>
+        <button class="secondary" id="leftBtn">⬅ Left</button>
+        <button class="secondary" id="rightBtn">Right ➡</button>
+        <button class="secondary" id="soundBtn">🔊 Voice: on</button>
+      </div>
+      <p class="hint">Keyboard: ← → or A / D &nbsp; • &nbsp; Voice: say “left”, “right”, “start”, or “stop”</p>
+    </main>
+
+    <aside class="side-card">
+      <h2>Meet Diya the Guardian</h2>
+      <div class="mascot" aria-hidden="true">🦊</div>
+      <div class="bubble" id="guideText">Hey hero! I'm Diya. Help me collect festival lights and protect our celebration. Say “start” when you're ready!</div>
+      <div class="voice-status" id="voiceStatus">Voice control is not enabled yet.</div>
+      <h2>How to play</h2>
+      <ul>
+        <li>Catch glowing diyas and flowers.</li>
+        <li>Avoid crackers and dark smoke clouds.</li>
+        <li>Every 100 points unlocks the next level.</li>
+        <li>Use buttons, keyboard, or your voice.</li>
+      </ul>
+      <div class="legend">
+        <span>🪔 Festival diya <b>+10</b></span>
+        <span>🌸 Flower <b>+5</b></span>
+        <span>🧨 Cracker <b>−1 life</b></span>
+        <span>☁️ Smoke <b>−1 life</b></span>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="overlay" id="welcome">
+  <div class="modal">
+    <div class="hero">🪔 🦊 ✨</div>
+    <h2>Save the Festival!</h2>
+    <p>Collect the lights, dodge the trouble, and bring the festival glow back. This adventure includes a talking cartoon guide and optional voice commands.</p>
+    <div class="row"><button id="playNow">Let's play!</button><button class="secondary" id="howVoice">Voice help</button></div>
+    <p class="hint">For voice recognition, use Chrome or Edge and allow microphone access.</p>
+  </div>
+</div>
+
+<div class="overlay" id="gameOver" hidden>
+  <div class="modal">
+    <div class="hero" id="endEmoji">🏆</div>
+    <h2 id="endTitle">Festival saved!</h2>
+    <p id="endMessage">Your score: 0</p>
+    <div class="row"><button id="againBtn">Play again</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const $ = id => document.getElementById(id);
+  const scoreEl=$("score"), timeEl=$("time"), livesEl=$("lives"), levelEl=$("level");
+  const guideText=$("guideText"), voiceStatus=$("voiceStatus");
+  const W=canvas.width,H=canvas.height;
+
+  let running=false, score=0, seconds=45, lives=3, level=1;
+  let player={x:W/2,y:H-65,w:76,h:52,speed:7};
+  let objects=[], particles=[], lastSpawn=0, lastTime=0, raf=0;
+  let soundOn=true, recognition=null, voiceActive=false;
+  const keys={left:false,right:false};
+
+  function speak(message){
+    if(!soundOn || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance=new SpeechSynthesisUtterance(message);
+    utterance.rate=1.02; utterance.pitch=1.12; utterance.volume=.9;
+    window.speechSynthesis.speak(utterance);
+  }
+  function sayGuide(message, audio=true){
+    guideText.textContent=message;
+    if(audio) speak(message);
+  }
+  function updateHud(){
+    scoreEl.textContent=score; timeEl.textContent=seconds;
+    livesEl.textContent="❤️".repeat(lives)+"🖤".repeat(3-lives);
+    levelEl.textContent=level;
+  }
+
+  function roundedRect(x,y,w,h,r,color){
+    ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+  }
+  function drawBackground(){
+    const g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,"#21133c");g.addColorStop(1,"#5a2850");
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    // Starry sky
+    for(let i=0;i<48;i++){
+      const x=(i*137)%W, y=(i*71)%270;
+      ctx.fillStyle=i%3===0?"#ffd166":"#fff0c2";
+      ctx.globalAlpha=.35+((i%4)*.12);
+      ctx.beginPath();ctx.arc(x,y,i%5===0?2.3:1.2,0,Math.PI*2);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    // Distant palace silhouette
+    ctx.fillStyle="#321c4a";
+    ctx.fillRect(0,300,W,140);
+    for(let x=20;x<W;x+=115){
+      ctx.fillRect(x,250,72,115);
+      ctx.beginPath();ctx.moveTo(x-8,250);ctx.lineTo(x+36,205);ctx.lineTo(x+80,250);ctx.fill();
+      ctx.fillStyle="#ffd166";ctx.fillRect(x+31,275,10,20);ctx.fillStyle="#321c4a";
+    }
+    // ground
+    ctx.fillStyle="#25143b";ctx.fillRect(0,370,W,70);
+    ctx.strokeStyle="#ffca70";ctx.globalAlpha=.35;ctx.beginPath();ctx.moveTo(0,370);ctx.lineTo(W,370);ctx.stroke();ctx.globalAlpha=1;
+    // Decorative lanterns
+    for(let x=55;x<W;x+=145){
+      ctx.strokeStyle="#dca8a0";ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,35);ctx.stroke();
+      drawLantern(x,43,.45);
+    }
+  }
+  function drawLantern(x,y,s=1){
+    ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+    ctx.fillStyle="#ffb84d";ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(12,0);ctx.lineTo(0,14);ctx.lineTo(-12,0);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#fff2a8";ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
+  function drawFox(){
+    const x=player.x,y=player.y;
+    ctx.save();ctx.translate(x,y);
+    // tail
+    ctx.fillStyle="#f28b45";ctx.beginPath();ctx.ellipse(-32,8,23,10,-.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#fff1d4";ctx.beginPath();ctx.ellipse(-48,1,9,6,-.5,0,Math.PI*2);ctx.fill();
+    // body
+    ctx.fillStyle="#e9843f";ctx.beginPath();ctx.ellipse(0,10,29,24,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#fff0d7";ctx.beginPath();ctx.ellipse(0,17,17,13,0,0,Math.PI*2);ctx.fill();
+    // ears
+    ctx.fillStyle="#e9843f";ctx.beginPath();ctx.moveTo(-21,-20);ctx.lineTo(-25,-48);ctx.lineTo(-5,-30);ctx.fill();
+    ctx.beginPath();ctx.moveTo(7,-30);ctx.lineTo(25,-49);ctx.lineTo(22,-18);ctx.fill();
+    ctx.fillStyle="#ffb0a7";ctx.beginPath();ctx.moveTo(-20,-27);ctx.lineTo(-22,-41);ctx.lineTo(-11,-30);ctx.fill();
+    ctx.beginPath();ctx.moveTo(13,-30);ctx.lineTo(22,-42);ctx.lineTo(19,-26);ctx.fill();
+    // head and cheeks
+    ctx.fillStyle="#f49a50";ctx.beginPath();ctx.arc(0,-18,28,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#fff2df";ctx.beginPath();ctx.ellipse(0,-8,19,13,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#2a1835";ctx.beginPath();ctx.arc(-10,-21,3,0,Math.PI*2);ctx.arc(10,-21,3,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#5c2636";ctx.beginPath();ctx.arc(0,-11,3.5,0,Math.PI*2);ctx.fill();
+    // little festival scarf
+    ctx.fillStyle="#43cda0";ctx.beginPath();ctx.moveTo(-18,2);ctx.lineTo(18,2);ctx.lineTo(8,12);ctx.lineTo(-12,12);ctx.fill();
+    ctx.restore();
+    // basket
+    roundedRect(x-35,y+30,70,17,7,"#b56a3c");
+    ctx.strokeStyle="#ffd18a";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y+34,26,Math.PI,0);ctx.stroke();
+  }
+  function drawObject(o){
+    ctx.save();ctx.translate(o.x,o.y);
+    if(o.type==="diya"){
+      ctx.fillStyle="#ff9e43";ctx.beginPath();ctx.ellipse(0,5,18,9,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#ffe09a";ctx.beginPath();ctx.ellipse(0,1,13,5,0,Math.PI,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#fff3b0";ctx.beginPath();ctx.ellipse(0,-7,4,9,0,0,Math.PI*2);ctx.fill();
+      ctx.shadowColor="#ffb13d";ctx.shadowBlur=20;ctx.fillStyle="#ffd166";ctx.beginPath();ctx.arc(0,-10,4,0,Math.PI*2);ctx.fill();
+    } else if(o.type==="flower"){
+      for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.fillStyle="#ff9fca";ctx.beginPath();ctx.arc(Math.cos(a)*8,Math.sin(a)*8,6,0,Math.PI*2);ctx.fill();}
+      ctx.fillStyle="#ffe27b";ctx.beginPath();ctx.arc(0,0,5,0,Math.PI*2);ctx.fill();
+    } else if(o.type==="cracker"){
+      ctx.rotate(o.spin);roundedRect(-8,-13,16,27,4,"#e84d5e");
+      ctx.strokeStyle="#ffd166";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(7,-23);ctx.stroke();
+      ctx.fillStyle="#ffe6a2";ctx.beginPath();ctx.arc(8,-24,4,0,Math.PI*2);ctx.fill();
+    } else {
+      ctx.fillStyle="#8b7e9e";ctx.beginPath();ctx.arc(-8,0,12,0,Math.PI*2);ctx.arc(5,-5,15,0,Math.PI*2);ctx.arc(16,3,10,0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();
+  }
+  function draw(){
+    drawBackground();
+    objects.forEach(drawObject);
+    particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life/28);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;});
+    drawFox();
+    if(!running){
+      ctx.fillStyle="#fff4dd";ctx.font="bold 17px system-ui";ctx.textAlign="center";
+      ctx.fillText("Press START or say “start” to begin",W/2,35);
+    }
+  }
+  function burst(x,y,color){
+    for(let i=0;i<12;i++)particles.push({x,y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,life:28,r:2+Math.random()*3,color});
+  }
+  function spawn(){
+    const r=Math.random();
+    const type=r<.13?"cracker":r<.23?"smoke":r<.48?"flower":"diya";
+    objects.push({x:28+Math.random()*(W-56),y:-25,v:2.2+Math.random()*1.6+level*.35,type,spin:0});
+  }
+  function startGame(){
+    cancelAnimationFrame(raf);objects=[];particles=[];
+    score=0;seconds=45;lives=3;level=1;player.x=W/2;
+    running=true;lastSpawn=0;lastTime=performance.now();updateHud();
+    $("welcome").hidden=true;$("gameOver").hidden=true;
+    sayGuide("Let's go! Catch the diyas and flowers. Avoid the crackers!",true);
+    raf=requestAnimationFrame(loop);
+  }
+  function endGame(){
+    if(!running)return;running=false;
+    $("endEmoji").textContent=score>=150?"🏆":"🦊";
+    $("endTitle").textContent=score>=150?"Festival hero!":"Adventure complete!";
+    $("endMessage").textContent=`You scored ${score} points and reached level ${level}. ${score>=150?"You brought the festival lights back!":"Try again and beat your score!"}`;
+    $("gameOver").hidden=false;
+    sayGuide(score>=150?"Amazing! You saved the festival. You're a true hero!":"Good try, hero! Let's play again and save the festival.",true);
+  }
+  function loop(now){
+    if(!running)return;
+    const dt=Math.min((now-lastTime)/16.67,2);lastTime=now;
+    lastSpawn+=now-(loop.prev||now);loop.prev=now;
+    if(lastSpawn>Math.max(360,850-level*70)){spawn();lastSpawn=0;}
+    if(now-(loop.secondMark||now)>=1000){
+      seconds--;loop.secondMark=now;updateHud();
+      if(seconds<=0){endGame();draw();return;}
+    }
+    if(keys.left)player.x-=player.speed*dt;
+    if(keys.right)player.x+=player.speed*dt;
+    player.x=Math.max(42,Math.min(W-42,player.x));
+    for(let i=objects.length-1;i>=0;i--){
+      const o=objects[i];o.y+=o.v*dt;o.spin+=.04*dt;
+      if(o.y>player.y-10 && o.y<player.y+40 && Math.abs(o.x-player.x)<45){
+        if(o.type==="diya"||o.type==="flower"){
+          const pts=o.type==="diya"?10:5;score+=pts;burst(o.x,o.y,o.type==="diya"?"#ffd166":"#ff91c5");
+          if(score>=level*100){level++;sayGuide(`Level ${level}! The festival is getting brighter!`,true);}
+        }else{
+          lives--;burst(o.x,o.y,"#ff667e");
+          sayGuide(o.type==="cracker"?"Watch out for crackers!":"Careful! Move away from the smoke!",true);
+        }
+        objects.splice(i,1);updateHud();
+        if(lives<=0){endGame();break;}
+      }else if(o.y>H+30)objects.splice(i,1);
+    }
+    particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life--;});
+    particles=particles.filter(p=>p.life>0);
+    draw();
+    if(running)raf=requestAnimationFrame(loop);
+  }
+  function move(dir){if(dir==="left")player.x-=45;else player.x+=45;player.x=Math.max(42,Math.min(W-42,player.x));if(!running)draw();}
+  $("startBtn").addEventListener("click",startGame);
+  $("playNow").addEventListener("click",startGame);
+  $("againBtn").addEventListener("click",startGame);
+  $("leftBtn").addEventListener("click",()=>move("left"));
+  $("rightBtn").addEventListener("click",()=>move("right"));
+  $("howVoice").addEventListener("click",()=>sayGuide("Tap Enable voice, allow microphone access, then say left, right, start, or stop.",true));
+  $("soundBtn").addEventListener("click",()=>{
+    soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊 Voice: on":"🔇 Voice: off";
+    if(!soundOn&&"speechSynthesis"in window)window.speechSynthesis.cancel();
+    else speak("Voice guide is on.");
+  });
+  document.addEventListener("keydown",e=>{
+    if(["ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();
+    if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=true;
+    if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=true;
+    if(e.key===" "&&!running)startGame();
+  });
+  document.addEventListener("keyup",e=>{
+    if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=false;
+    if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=false;
+  });
+
+  // Mobile: hold left/right buttons for continuous movement.
+  function holdButton(id,dir){
+    const el=$(id);
+    el.addEventListener("pointerdown",e=>{e.preventDefault();keys[dir]=true;});
+    ["pointerup","pointerleave","pointercancel"].forEach(ev=>el.addEventListener(ev,()=>keys[dir]=false));
+  }
+  holdButton("leftBtn","left");holdButton("rightBtn","right");
+
+  // Browser speech recognition: commands are interpreted locally by the browser.
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  $("voiceBtn").addEventListener("click",()=>{
+    if(!SpeechRecognition){
+      voiceStatus.textContent="Speech recognition is not supported here. Try Chrome or Edge; keyboard/buttons still work.";
+      sayGuide("Voice recognition is not available in this browser. You can still use the arrow keys and buttons.",true);
+      return;
+    }
+    if(voiceActive){recognition.stop();return;}
+    recognition=new SpeechRecognition();
+    recognition.lang="en-IN";recognition.continuous=true;recognition.interimResults=false;
+    recognition.onstart=()=>{voiceActive=true;$("voiceBtn").textContent="🎙️ Stop voice";voiceStatus.textContent="Listening… say left, right, start, or stop.";};
+    recognition.onresult=e=>{
+      const transcript=e.results[e.results.length-1][0].transcript.toLowerCase().trim();
+      voiceStatus.textContent=`Heard: “${transcript}”`;
+      if(/\bleft\b/.test(transcript)){keys.left=false;move("left");}
+      else if(/\bright\b/.test(transcript)){keys.right=false;move("right");}
+      else if(/\b(start|play|go)\b/.test(transcript)){if(!running)startGame();}
+      else if(/\b(stop|pause)\b/.test(transcript)){if(running){running=false;cancelAnimationFrame(raf);draw();sayGuide("Game paused. Say start to begin a new round.",true);}}
+      else if(/\b(help|commands)\b/.test(transcript)){sayGuide("You can say left, right, start, or stop.",true);}
+    };
+    recognition.onerror=e=>{voiceStatus.textContent=`Microphone: ${e.error}. Check browser permission.`;};
+    recognition.onend=()=>{voiceActive=false;$("voiceBtn").textContent="🎙️ Enable voice";};
+    recognition.start();
+  });
+
+  updateHud();draw();
+})();
+</script>
+</body>
+</html>

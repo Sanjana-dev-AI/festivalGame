@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chhath Utsav – Arghya Quest</title>
+<style>
+:root{--gold:#ffd166;--orange:#ff8c42;--deep:#092b43;--cream:#fff6df}
+*{box-sizing:border-box}body{margin:0;font-family:Trebuchet MS,system-ui,sans-serif;color:#fff;background:linear-gradient(180deg,#351b52 0%,#b64e53 42%,#f7a65b 72%,#174b5b 100%);min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 32%,#ffe6a455,transparent 28%),linear-gradient(transparent 65%,#062e3c99)}
+.wrap{max-width:1050px;margin:auto;padding:22px 16px 34px;position:relative}
+header{text-align:center;margin-bottom:14px} .logo{font-size:44px;filter:drop-shadow(0 5px 8px #321b46)}h1{font-size:clamp(28px,5vw,48px);margin:4px 0;color:#fff2c8;text-shadow:0 4px 0 #9c493f,0 8px 20px #2c183e} .sub{color:#fff4dc;opacity:.95}
+.panel{background:#092d43d9;border:1px solid #ffe3a866;border-radius:22px;padding:16px;box-shadow:0 18px 45px #1b173b66;backdrop-filter:blur(8px)}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:14px 0}.stat{background:#ffffff15;border:1px solid #ffffff2b;border-radius:14px;text-align:center;padding:9px}.stat small{display:block;color:#ffdfa0;font-size:12px}.stat b{font-size:22px}
+.game-area{position:relative;overflow:hidden;border-radius:18px;border:2px solid #ffe0a5;background:linear-gradient(#f9a65e 0%,#e77965 46%,#286778 47%,#0b3d50 100%);height:430px}
+.sun{position:absolute;top:48px;left:50%;transform:translateX(-50%);width:94px;height:94px;border-radius:50%;background:#ffe69a;box-shadow:0 0 55px 22px #ffe49a88}
+.river{position:absolute;bottom:0;left:0;right:0;height:48%;background:repeating-linear-gradient(175deg,#7bd0c8 0 3px,#2c8290 4px 10px,#246b7d 11px 19px);opacity:.85}
+.bank{position:absolute;bottom:43%;left:-5%;width:110%;height:28px;background:#8c583f;transform:rotate(-2deg);border-radius:50%}
+.temple{position:absolute;bottom:47%;left:8%;font-size:60px;filter:drop-shadow(0 5px 2px #673c3c)}
+.tree{position:absolute;bottom:46%;right:9%;font-size:66px}
+#items{position:absolute;inset:0;pointer-events:none}.item{position:absolute;font-size:34px;filter:drop-shadow(0 3px 3px #25333b);animation:bob 1.2s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-8px) rotate(5deg)}}
+.player{position:absolute;bottom:22%;left:50%;transform:translateX(-50%);font-size:60px;transition:left .12s ease;filter:drop-shadow(0 5px 4px #19313a)}
+.player:after{content:"";display:block;width:74px;height:12px;border-radius:50%;background:#092c3a66;margin:-4px auto 0}
+.message{min-height:28px;text-align:center;color:#ffe6ad;font-weight:bold;margin:10px 0 4px}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{border:0;border-radius:999px;padding:12px 18px;font-weight:800;cursor:pointer;color:#3b2440;background:linear-gradient(135deg,#ffe49b,#ffb65e);box-shadow:0 5px 0 #a9583f;transition:.15s}
+button:hover{transform:translateY(-2px);filter:brightness(1.06)}button:active{transform:translateY(2px);box-shadow:0 2px 0 #a9583f}
+.voice{background:linear-gradient(135deg,#b7f4df,#63c8bb);color:#073d46;box-shadow:0 5px 0 #247d79}
+.help{font-size:14px;line-height:1.6;color:#ffeac6;margin-top:12px}.help strong{color:#fff1a8}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#071f32b8;padding:18px;text-align:center;z-index:5}
+.modal{max-width:440px;background:#fff4dc;color:#3d2b3b;padding:24px;border-radius:22px;box-shadow:0 12px 40px #1118}.modal h2{color:#a84648;margin:0 0 8px}.modal p{line-height:1.5}
+footer{text-align:center;color:#ffe7c2;font-size:12px;margin-top:14px;opacity:.9}
+@media(max-width:600px){.game-area{height:390px}.hud{grid-template-columns:repeat(2,1fr)}.temple{font-size:48px}.tree{font-size:52px}.player{font-size:54px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">🌅 🪔 🧺</div><h1>Chhath Utsav: Arghya Quest</h1><div class="sub">A festive voice-powered riverbank adventure</div></header>
+<div class="panel">
+<div class="hud">
+ <div class="stat"><small>🌼 PRASAD POINTS</small><b id="score">0</b></div>
+ <div class="stat"><small>⏳ TIME</small><b id="time">45</b></div>
+ <div class="stat"><small>❤️ MISTAKES LEFT</small><b id="lives">3</b></div>
+ <div class="stat"><small>🏆 LEVEL</small><b id="level">1</b></div>
+</div>
+<div class="game-area" id="arena">
+ <div class="sun"></div><div class="temple">🛕</div><div class="tree">🌴</div><div class="bank"></div><div class="river"></div>
+ <div id="items"></div><div class="player" id="player">🧺</div>
+ <div class="overlay" id="overlay"><div class="modal"><h2>🌞 Welcome to Arghya Quest!</h2><p>Move your basket along the riverbank. Collect fruits and diyas for points, and avoid the crackers. Use voice commands or the buttons.</p><button id="start">Start the game</button></div></div>
+</div>
+<div class="message" id="message">Press Start, then say “बायें” or “दायें”.</div>
+<div class="controls">
+ <button id="left">⬅ Left</button><button id="right">Right ➡</button>
+ <button id="voice" class="voice">🎙️ Enable Voice</button><button id="speak">🔊 Repeat Help</button>
+</div>
+<div class="help"><strong>Voice commands:</strong> “बायें / left”, “दायें / right”, “शुरू करो / start”, “रुको / stop”, “मदद / help”.<br>
+<strong>Game:</strong> 🪔 Diya +10 · 🍌 Fruit +5 · 🧨 Cracker = lose 1 life. Use ← → keys or touch buttons too.</div>
+</div>
+<footer>Made with festive joy • Chhath Puja • Voice recognition works best in Chrome or Edge with microphone permission.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let score=0,time=45,lives=3,level=1,x=50,running=false,timer=null,spawner=null,recognition=null,voiceOn=false;
+const items=$('items'),player=$('player'),arena=$('arena');
+function update(){ $('score').textContent=score;$('time').textContent=time;$('lives').textContent=lives;$('level').textContent=level;player.style.left=x+'%';}
+function say(text){if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang='hi-IN';u.rate=.95;window.speechSynthesis.speak(u);}
+function message(t){$('message').textContent=t;}
+function move(dir){if(!running)return;x=Math.max(8,Math.min(92,x+dir*8));update();}
+function spawn(){if(!running)return;let el=document.createElement('div');el.className='item';let r=Math.random();el.dataset.kind=r<.48?'diya':r<.82?'fruit':'cracker';el.textContent=el.dataset.kind==='diya'?'🪔':el.dataset.kind==='fruit'?'🍌':'🧨';el.style.left=(7+Math.random()*86)+'%';el.style.top='-42px';items.appendChild(el);let speed=2.1+level*.35;let y=-42;let fall=setInterval(()=>{if(!running){clearInterval(fall);el.remove();return;}y+=speed;el.style.top=y+'px';let py=arena.clientHeight*.70;if(y>py-35&&y<py+38&&Math.abs(parseFloat(el.style.left)-x)<10){if(el.dataset.kind==='diya'){score+=10;message('शुभ! Diya collected +10 🪔');}else if(el.dataset.kind==='fruit'){score+=5;message('बहुत अच्छा! Fruit collected +5 🍌');}else{lives--;message('ध्यान से! Cracker से बचो 🧨');say('ध्यान से, पटाखे से बचिए');}if(score>=level*100){level++;say('बहुत बढ़िया! नया स्तर');message('Level '+level+' unlocked!');}update();clearInterval(fall);el.remove();if(lives<=0)endGame(false);return;}if(y>arena.clientHeight+10){clearInterval(fall);el.remove();}},25);}
+function startGame(){if(running)return;score=0;time=45;lives=3;level=1;x=50;items.innerHTML='';running=true;$('overlay').style.display='none';update();message('Game on! Collect diyas and fruits.');say('छठ उत्सव की शुभकामनाएं! टोकरी चलाने के लिए बायें या दायें बोलें।');timer=setInterval(()=>{time--;update();if(time<=0)endGame(true);},1000);spawner=setInterval(spawn,850);}
+function endGame(won){running=false;clearInterval(timer);clearInterval(spawner);$('overlay').style.display='flex';$('overlay').innerHTML=`<div class="modal"><h2>${won?'🌅 जय छठी मैया!':'🌼 खेल समाप्त'}</h2><p>Your score: <b>${score}</b><br>${won?'You completed the Arghya Quest!':'Try again and collect more prasad.'}</p><button onclick="startGame()">Play again</button></div>`;say(won?'बहुत बधाई! आपने खेल पूरा किया।':'खेल समाप्त हुआ। फिर से कोशिश करें।');}
+function stopGame(){if(running)endGame(false);message('Game stopped. Press Start to play again.');}
+function help(){say('बायें बोलकर टोकरी बायें ले जाएं। दायें बोलकर दायें ले जाएं। दिया और फल इकट्ठा करें। पटाखों से बचें।');message('Say “बायें” or “दायें” to move.');}
+$('start').addEventListener('click',startGame);$('left').onclick=()=>move(-1);$('right').onclick=()=>move(1);$('speak').onclick=help;$('voice').onclick=enableVoice;
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')move(-1);if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')move(1);if(e.key===' '&&!running)startGame();});
+function enableVoice(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){message('Voice recognition is not supported here. Try Chrome or Edge.');say('कृपया क्रोम या एज ब्राउज़र इस्तेमाल करें');return;}
+ if(recognition){try{recognition.stop()}catch(e){}}
+ recognition=new SR();recognition.lang='hi-IN';recognition.continuous=true;recognition.interimResults=false;
+ recognition.onstart=()=>{voiceOn=true;$('voice').textContent='🎙️ Voice On';message('Listening… बोलिए: बायें, दायें, शुरू करो');};
+ recognition.onresult=e=>{let t=e.results[e.results.length-1][0].transcript.toLowerCase();message('Heard: '+t);
+ if(t.includes('बाय')||t.includes('left'))move(-1);
+ else if(t.includes('दाय')||t.includes('right'))move(1);
+ else if(t.includes('शुरू')||t.includes('start'))startGame();
+ else if(t.includes('रुक')||t.includes('stop'))stopGame();
+ else if(t.includes('मदद')||t.includes('help'))help();
+ };
+ recognition.onerror=e=>{message('Mic issue: '+e.error+'. Check microphone permission.');};
+ recognition.onend=()=>{voiceOn=false;$('voice').textContent='🎙️ Enable Voice';};
+ try{recognition.start();}catch(e){message('Voice is already starting.');}
+}
+</script>
+</body>
+</html>

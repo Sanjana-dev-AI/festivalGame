@@ -1,84 +1,115 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CSS Project</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#11142b" />
+    <meta
+      name="description"
+      content="Play colorful festival-themed catch games inspired by celebrations across India."
+    />
+    <title>Utsav Arcade — Festival Games</title>
     <link rel="stylesheet" href="style.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Poppins&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    />
+    <script src="script.js" defer></script>
   </head>
   <body>
-    <div class="main_box">
-      <input type="checkbox" id="check" />
-      <div class="btn_one">
-        <label for="check" style="color: white">
-          <i class="fa-solid fa-bars"></i>
-        </label>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Utsav Arcade home">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>UTSAV <b>ARCADE</b></span>
+      </a>
+      <span class="top-note"><span class="live-dot"></span> A little celebration, every day</span>
+    </header>
+
+    <main class="app">
+      <section class="welcome">
+        <p class="eyebrow">INDIA, IN PLAY</p>
+        <h1>Pick a festival.<br /><span>Catch the joy.</span></h1>
+        <p class="welcome-copy">
+          One playful arcade, many celebrations. Choose a festival, collect its treasures,
+          and dodge the things that get in your way.
+        </p>
+        <div class="welcome-stats" aria-label="Game features">
+          <span>⏱ 45-second rounds</span>
+          <span>♡ 3 lives</span>
+          <span>⌘ Keyboard, touch & voice</span>
+        </div>
+      </section>
+
+      <div class="arcade-layout">
+        <aside class="festival-picker" aria-labelledby="festival-picker-title">
+          <div class="section-heading">
+            <p class="eyebrow">CHOOSE YOUR WORLD</p>
+            <h2 id="festival-picker-title">Festival lineup</h2>
+          </div>
+          <div id="festival-list" class="festival-list" role="group" aria-label="Festival games"></div>
+          <p class="picker-hint">Every festival has its own scene and treasures.</p>
+        </aside>
+
+        <section id="game-panel" class="game-panel" aria-labelledby="game-title">
+          <div class="game-heading">
+            <div class="game-heading-main">
+              <p id="festival-kicker" class="eyebrow">NOW PLAYING</p>
+              <h2 id="game-title">Arghya Catch</h2>
+              <p id="game-description" class="game-description"></p>
+            </div>
+            <div class="best-pill">BEST <strong id="best-score">0</strong></div>
+          </div>
+
+          <div class="scoreboard" aria-label="Game score" aria-live="polite">
+            <div><span>SCORE</span><strong id="score">0</strong></div>
+            <div><span>TIME</span><strong><span id="time">45</span><small>s</small></strong></div>
+            <div><span>LIVES</span><strong id="lives">3</strong></div>
+            <div><span>LEVEL</span><strong id="level">1</strong></div>
+          </div>
+
+          <div class="arena-wrap">
+            <canvas
+              id="game-canvas"
+              width="960"
+              height="500"
+              tabindex="0"
+              aria-label="Festival Catch game area"
+            ></canvas>
+            <div id="game-overlay" class="game-overlay">
+              <div class="overlay-card">
+                <span id="overlay-icon" class="overlay-icon" aria-hidden="true">🌅</span>
+                <p id="overlay-kicker" class="eyebrow">CHHATH PUJA</p>
+                <h3 id="overlay-title">Ready for Arghya Catch?</h3>
+                <p id="overlay-copy"></p>
+                <button id="overlay-action" class="primary-button" type="button">Start game <span aria-hidden="true">→</span></button>
+              </div>
+            </div>
+          </div>
+
+          <p id="game-message" class="game-message" aria-live="polite">Choose a festival and press start.</p>
+
+          <div class="controls">
+            <div class="move-controls" aria-label="Move the basket">
+              <button id="move-left" class="control-button" type="button" aria-label="Move left">←</button>
+              <button id="move-right" class="control-button" type="button" aria-label="Move right">→</button>
+            </div>
+            <div class="voice-controls">
+              <label class="sr-only" for="voice-language">Voice command language</label>
+              <select id="voice-language">
+                <option value="hi-IN">हिंदी</option>
+                <option value="en-IN">English</option>
+              </select>
+              <button id="voice-toggle" class="secondary-button" type="button" aria-pressed="false">🎙 Enable voice</button>
+              <button id="help-button" class="secondary-button" type="button">🔊 Repeat help</button>
+            </div>
+          </div>
+          <p id="voice-status" class="voice-status" aria-live="polite">Use ← →, A / D, touch buttons, or enable voice.</p>
+
+          <div class="game-tip">
+            <span class="tip-mark" aria-hidden="true">✦</span>
+            <p id="game-tip"></p>
+          </div>
+        </section>
       </div>
 
-      <div class="sidebar_menu">
-        <div class="logo">
-          <a href="#">Apna College</a>
-        </div>
-
-        <div class="btn_two">
-          <label for="check" style="color: grey">
-            <i class="fa-solid fa-xmark"></i>
-          </label>
-        </div>
-
-        <div class="menu">
-          <ul>
-            <li>
-              <i class="fa-solid fa-image"></i>
-              <a href="#">Gallery</a>
-            </li>
-            <li>
-              <i class="fa-solid fa-arrow-up-right-from-square"></i>
-              <a href="#">Shortcuts</a>
-            </li>
-            <li>
-              <i class="fa-solid fa-photo-film"></i>
-              <a href="#">Exhibits</a>
-            </li>
-            <li>
-              <i class="fa-solid fa-calendar-days"></i>
-              <a href="#">Events</a>
-            </li>
-            <li>
-              <i class="fa-solid fa-store"></i>
-              <a href="#">Store</a>
-            </li>
-            <li>
-              <i class="fa-solid fa-phone"></i>
-              <a href="#">Contact</a>
-            </li>
-            <li>
-              <i class="fa-regular fa-comments"></i>
-              <a href="#">Feedback</a>
-            </li>
-          </ul>
-        </div>
-
-        <div class="social_media">
-          <ul>
-            <a href="#"><i class="fa-brands fa-facebook"></i></i></a>
-            <a href="#"><i class="fa-brands fa-twitter"></i></a>
-            <a href="#"><i class="fa-brands fa-instagram"></i></i></a>
-            <a href="#"><i class="fa-brands fa-youtube"></i></a>
-          </ul>
-        </div>
-      </div>
-    </div>
+      <footer>Made by Sanjana <span aria-hidden="true">✦</span> Inspired by festivals across India</footer>
+    </main>
+    <noscript>This festival arcade needs JavaScript enabled to play.</noscript>
   </body>
 </html>
